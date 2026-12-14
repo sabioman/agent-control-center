@@ -7,14 +7,14 @@ to run my projects with AI agents. It holds no real data and only part of the st
 
 ## The problem
 
-I work with several AI tools (Claude, ChatGPT, Grok, bots) across many projects, plus a lot of meetings.
+I work with several AI tools (Claude Code, Codex, Grok Bot, Cursor, Opencode, etc) across many projects, plus a lot of meetings where decisions are made.
 Each chat starts from zero. Decisions get lost in transcripts. Status lives in five places.
 And paying an LLM to re-read everything every day is expensive.
 
 ## The idea
 
 **One Git repo is the shared memory.** Agents read and write plain Markdown files there, with rules.
-People see the same data in Notion. Automations (n8n) do the repetitive work without spending tokens.
+People see the same data in their project tracking tool, for this example we use Notion, but it could be JIRA + confluence or any other. Automations (n8n) do the repetitive work without spending tokens.
 Meetings become searchable text in a second repo, and a daily job turns them into knowledge and proposed tasks.
 
 ```mermaid
@@ -63,12 +63,12 @@ More detail: [docs/architecture.md](docs/architecture.md).
    *orient* (read the generated status and the project card) → *work* (where the work lives: code, n8n, docs) →
    *close in the same session* (task status, one log line, next step, commit). If an agent can't use git,
    it uses the same actions through an MCP gateway in n8n ([n8n-mcp-gateway](https://github.com/sabioman/n8n-mcp-gateway)).
-2. **People work in Notion.** n8n mirrors projects, tasks and decisions both ways. Comments on a Notion page
+2. **People work in Notion or JIRA + Confluence.** n8n mirrors projects, tasks and decisions both ways. Comments on a page
    become requests in the vault's inbox; the agent's answer goes back to the same thread.
 3. **Meetings become memory.** The PC records system audio, Whisper transcribes it locally, and each recording
    becomes one Markdown file in the transcripts vault, plus a line in `INDEX.md`. Agents answer
    "what did we decide on…?" with `grep` and cite the file and minute.
-4. **A daily compile job connects both.** At 05:00, Claude Code on the PC reads the new recordings and writes
+4. **A daily compile job connects both.** At 05:00, an agent on the PC reads the new recordings and writes
    knowledge notes, log lines and *proposed* tasks. The owner approves tasks; agents never assign work on their own.
    A Telegram message reports the result.
 
