@@ -7,10 +7,10 @@
 | Control vault | GitHub (private repo) | Projects, tasks, decisions, append-only log, knowledge notes, inbox. Source of truth. |
 | Transcripts vault | GitHub (private repo) | One Markdown file per recording (header, notes, transcript) + `INDEX.md`. Written only by the recording tools. |
 | Template repo | GitHub | Rules for agents, schema, templates, scripts, the shared skill. Updates reach each vault as a pull request. |
-| n8n | VPS, Docker | Notion ⇄ vault sync, schedules, daily/weekly emails, Telegram alerts, job queues, MCP gateway for agents. |
-| Notion | SaaS | Human UI for the same projects and tasks. |
+| n8n | VPS, Docker | Tracker ⇄ vault sync, schedules, daily/weekly emails, Telegram alerts, job queues, MCP gateway for agents. |
+| Project tracker | SaaS (Notion in this example; Jira + Confluence or similar) | Human UI for the same projects and tasks. |
 | Recorder + Whisper | Linux PC | Records system audio, transcribes locally, pushes to the transcripts vault. |
-| Night run | Linux PC (systemd timer) | Wakes ~4 AM, drains queues from n8n (transcriptions, document builds), runs the daily compile, powers off. |
+| Night run | Linux PC (systemd timer) | Wakes ~4 AM, drains queues from n8n (transcriptions, document builds), runs the daily compile with an agent, powers off. |
 | Ollama | Linux PC | Local model for the backlog of old recordings. |
 
 ## A day in the system
@@ -22,7 +22,7 @@ sequenceDiagram
   participant X as Transcripts vault
   participant V as Control vault
   participant N as n8n (VPS)
-  participant NO as Notion
+  participant NO as Tracker
   participant TG as Telegram
   participant A as Agent (any)
   participant O as Owner
@@ -35,7 +35,7 @@ sequenceDiagram
   N->>TG: ✅ compile done, 3 proposals
   N->>V: GitHub Action regenerates STATUS.md
   N->>NO: sync changes (≤5 min)
-  O->>NO: approves a proposal, comments "@Claude draft the spec"
+  O->>NO: approves a proposal, comments "@agent draft the spec"
   NO->>N: comment
   N->>V: inbox request
   A->>V: orient → work → close (task, log, next step)
